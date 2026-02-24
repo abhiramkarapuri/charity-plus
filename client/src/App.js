@@ -22,6 +22,7 @@ import Posts from "./components/posts/Posts";
 import Post from "./components/post/Post";
 import NotFound from './components/layout/NotFound';
 import Leaderboard from './components/profiles/Leaderboard';
+import { useLocation } from "react-router-dom";
 if(localStorage.token) {
   setAuthToken(localStorage.token)
 }
@@ -34,56 +35,87 @@ const App = ()=>{
 return(
 <Provider store={store}>
   <Router>
-    <Fragment>
-      <Navbar />
-      <Routes>
-      <Route path="/" element={<Landing/>}/>
-      <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/userprofiles" element={<PrivateRoute>
-          <UserProfiles />
-          </PrivateRoute>} />
-        <Route path="/organizationprofiles" element={<PrivateRoute>
-          <OrganizationProfiles />
-          </PrivateRoute>} />
-        <Route path='/profile/user/:id' element={<PrivateRoute>
-          <UserProfile/>
-          </PrivateRoute>} />
-         <Route path='/profile/organization/:id' element={<PrivateRoute>
-          <OrganizationProfile/>
-           </PrivateRoute>} />
-        <Route path='/dashboard' element={<PrivateRoute>
-          <Dashboard/>
-        </PrivateRoute>} />
-        <Route path='/create-profile' element={<PrivateRoute>
-          <CreateProfile/>
-        </PrivateRoute>} />
-        <Route path='/edit-profile' element={<PrivateRoute>
-          <EditProfile/>
-        </PrivateRoute>} />
-        <Route path='/leaderboard' element={<Leaderboard/>} />
-        <Route
-              path='/posts'
-              element={
-                <PrivateRoute>
-                  <Posts/>
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path='/posts/:id'
-              element={
-                <PrivateRoute>
-                  <Post />
-                </PrivateRoute>
-              }
-            />
-
-            <Route path='*' element={<NotFound/>} />
-      </Routes>
-    </Fragment>
+   <AppContent />
   </Router>
 </Provider>
 )};
+
+
+const AppContent = () => {
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  return (
+    <Fragment>
+      {!isHome && <Navbar />}
+
+      <main className={!isHome ? "main-with-navbar" : ""}>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+
+          <Route path="/userprofiles" element={
+            <PrivateRoute>
+              <UserProfiles />
+            </PrivateRoute>
+          } />
+
+          <Route path="/organizationprofiles" element={
+            <PrivateRoute>
+              <OrganizationProfiles />
+            </PrivateRoute>
+          } />
+
+          <Route path='/profile/user/:id' element={
+            <PrivateRoute>
+              <UserProfile />
+            </PrivateRoute>
+          } />
+
+          <Route path='/profile/organization/:id' element={
+            <PrivateRoute>
+              <OrganizationProfile />
+            </PrivateRoute>
+          } />
+
+          <Route path='/dashboard' element={
+            <PrivateRoute>
+              <Dashboard />
+            </PrivateRoute>
+          } />
+
+          <Route path='/create-profile' element={
+            <PrivateRoute>
+              <CreateProfile />
+            </PrivateRoute>
+          } />
+
+          <Route path='/edit-profile' element={
+            <PrivateRoute>
+              <EditProfile />
+            </PrivateRoute>
+          } />
+
+          <Route path='/leaderboard' element={<Leaderboard />} />
+
+          <Route path='/posts' element={
+            <PrivateRoute>
+              <Posts />
+            </PrivateRoute>
+          } />
+
+          <Route path='/posts/:id' element={
+            <PrivateRoute>
+              <Post />
+            </PrivateRoute>
+          } />
+
+          <Route path='*' element={<NotFound />} />
+        </Routes>
+      </main>
+    </Fragment>
+  )
+};
 
 export default App;

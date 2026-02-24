@@ -34,9 +34,12 @@ const Login = ({ login, isAuthenticated}) => {
 
   return (
   <Fragment>
-      <section className='container'>
+      <section className="auth-wrapper">
+        <div className="auth-card">
         <Alert/>
-       <h1 className="large text-primary">Sign In</h1>
+       <h2 style={{ textAlign: "center", marginBottom: "1.5rem" }}>
+        Welcome Back
+      </h2>
       <p className="lead"><i className="fas fa-user"></i> Sign In to Your Account</p>
       <form className="form" onSubmit={e => onSubmit(e)}>
         
@@ -65,6 +68,7 @@ const Login = ({ login, isAuthenticated}) => {
       <p className="my-1">
         Don't have an account? <Link to="/register">Sign Up</Link>
       </p>
+      </div>
       </section>
   </Fragment>
   );
