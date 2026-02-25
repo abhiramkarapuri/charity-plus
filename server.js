@@ -2,7 +2,6 @@ const express = require('express')
 const app = express()
 const fileUpload = require('express-fileupload');
 const path=require('path')
-import { fileURLToPath } from "url";
 //connect database
 const mongoose = require('mongoose')
 if (process.env.NODE_ENV !== 'production') {
