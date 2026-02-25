@@ -807,3 +807,14 @@ footer{
 .main-with-navbar {
   padding-top: 80px;
 }
+
+.dash-buttons {
+  display: flex;
+  gap: 1.5rem;          /* 🔥 adds space between buttons */
+  margin-top: 2rem;
+}
+
+.dash-buttons .btn {
+  width: auto;         /* prevents full width */
+  padding: 0.9rem 1.8rem;
+}
