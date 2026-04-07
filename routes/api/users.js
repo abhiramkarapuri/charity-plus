@@ -1,5 +1,4 @@
 const express = require("express");
-const gravatar = require("gravatar");
 const bcrypt = require("bcryptjs");
 const router = express.Router();
 const jwt = require("jsonwebtoken");
@@ -42,12 +41,8 @@ router.post(
           .json({ errors: [{ msg: "user already exists" }] });
       }
 
-      //get users gravatar
-      const avatar = gravatar.url(email, {
-        s: "200",
-        r: "pg",
-        d: "mm",
-      });
+      //get default avatar
+      const avatar = "https://res.cloudinary.com/webbid/image/upload/v1649320000/default_avatar.png"
 
       user = new User({
         name,
@@ -85,6 +80,33 @@ router.post(
     }
   }
 );
+const auth = require("../../middleware/auth");
+//@route Put api/users/avatar
+//update avatar
+router.put(
+  "/avatar",
+  auth,
+  async (req, res) => {
+    const { avatar } = req.body;
+
+    try {
+      let user = await User.findById(req.user.id);
+
+      if (!user) {
+        return res.status(400).json({ msg: "user not found" });
+      }
+
+      user.avatar = avatar;
+      await user.save();
+
+      res.json(user);
+    } catch (err) {
+      console.log(err.message);
+      return res.status(500).send("server error");
+    }
+  }
+);
+
 router.get("/rating", async (req, res) => {
   try {
     const profiles = await Profile.find(

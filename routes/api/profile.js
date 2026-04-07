@@ -305,8 +305,8 @@ router.post("/follow/:id", auth, async (req, res) => {
     }
     //console.log(req.user.id);
     //console.log(organization);
-    if (user.type_of || !organization.type_of) {
-      return res.status(400).json({ msg: "action not allowed" });
+    if (user.type_of) {
+      return res.status(400).json({ msg: "Action not allowed for organizations" });
     }
 
     if (
@@ -335,19 +335,17 @@ router.post("/follow/:id", auth, async (req, res) => {
     res.json({ profile: organization, state: 1 });
     try {
       const follower = await User.findById(req.user.id);
-      organization.count+=1;
-      if(organization.notifications.length === 10) {
-          organization.notifications.pop();
+      organization.count += 1;
+      if (organization.notifications.length === 10) {
+        organization.notifications.pop();
       }
       organization.notifications.unshift({
-          url: `/profile/user/${req.user.id}`,
-          text: `${follower.name} (@${user.handle}) started following you.`
-      })
+        url: `/profile/user/${req.user.id}`,
+        text: `${follower.name} (@${user.handle}) started following you.`,
+      });
       await organization.save();
-      
     } catch (e) {
       console.log(e.message);
-      
     }
    
     

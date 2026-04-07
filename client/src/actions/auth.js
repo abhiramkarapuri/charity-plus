@@ -9,7 +9,8 @@ import {
     LOGIN_FAIL,
     LOGIN_SUCCESS,
     LOGOUT,
-    CLEAR_PROFILE
+    CLEAR_PROFILE,
+    UPDATE_AVATAR
 } from './types';
 
 //load user
@@ -116,4 +117,35 @@ export const logout = () => dispatch => {
         type: LOGOUT
     })
 
+}
+
+//update avatar
+export const updateAvatar = (image) => async dispatch => {
+    try {
+        const form = new FormData();
+        form.append('file',image);
+        form.append('upload_preset','anlkbjq8')
+        let instance = axios.create();
+        delete instance.defaults.headers.common['x-auth-token'];
+    
+        
+        const response = await instance.post('https://api.cloudinary.com/v1_1/webbid/image/upload', form)
+        const avatar = response.data.url.replace('upload/','upload/w_200,h_200,c_fill,g_face,r_max/')
+        
+        const config = {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        }
+        const res = await axios.put('/api/users/avatar', {avatar}, config)
+
+        dispatch({
+            type: UPDATE_AVATAR,
+            payload: res.data.avatar
+        })
+        dispatch(setAlert('Avatar Updated', 'success'))
+    } catch (err) {
+        console.log(err)
+        dispatch( setAlert("Error in Avatar Uploading", 'danger'))
+    }
 }

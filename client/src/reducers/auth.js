@@ -5,7 +5,8 @@ import {
     AUTH_ERROR,
     LOGIN_SUCCESS,
     LOGIN_FAIL,
-    LOGOUT
+    LOGOUT,
+    UPDATE_AVATAR
 } from '../actions/types'
 
 const initialState = {
@@ -48,6 +49,16 @@ function auth(state= initialState, action) {
             loading: false
 
         }
+
+        case UPDATE_AVATAR:
+            return {
+                ...state,
+                user: {
+                    ...state.user,
+                    avatar: payload
+                },
+                loading: false
+            }
 
         default: 
         return state

@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import { follow, getFollowers } from "../../actions/profile";
+import { updateAvatar } from "../../actions/auth";
 import { connect } from "react-redux";
 import ProfileItem from "./ProfileItem";
 import Button from "@mui/material/Button";
@@ -8,6 +9,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+
 const OrganizationProfileTop = ({
   otherprofile: {
     type_of,
@@ -16,16 +18,18 @@ const OrganizationProfileTop = ({
     social,
     handle,
     followers,
-    user: { name, avatar, rating },
+    user: { name, avatar, rating, _id },
   },
   auth,
   follow,
   id,
   getFollowers,
+  updateAvatar,
   profile: { profiles },
 }) => {
   const [open, setOpen] = React.useState(false);
   const [scroll, setScroll] = React.useState("paper");
+  const fileInputRef = useRef(null);
 
   const handleClickOpen = (scrollType) => () => {
     setOpen(true);
@@ -35,6 +39,18 @@ const OrganizationProfileTop = ({
 
   const handleClose = () => {
     setOpen(false);
+  };
+
+  const onAvatarClick = () => {
+    if (auth.isAuthenticated && auth.user._id === _id) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const onFileChange = (e) => {
+    if (e.target.files.length > 0) {
+      updateAvatar(e.target.files[0]);
+    }
   };
 
   const descriptionElementRef = React.useRef(null);
@@ -50,15 +66,36 @@ const OrganizationProfileTop = ({
   useEffect(() => {
     getFollowers(id);
   }, [getFollowers, id]);
+
   return (
     <>
       <div className='profile-top bg-primary p-2'>
-        <img className='round-img' src={avatar} alt='' />
+        <div style={{ position: "relative" }}>
+          <img
+            className='round-img'
+            src={auth.isAuthenticated && auth.user._id === _id ? auth.user.avatar : avatar}
+            alt=''
+            onClick={onAvatarClick}
+            style={{ cursor: auth.isAuthenticated && auth.user._id === _id ? "pointer" : "default" }}
+          />
+          {auth.isAuthenticated && auth.user._id === _id && (
+            <input
+              type='file'
+              ref={fileInputRef}
+              style={{ display: "none" }}
+              onChange={onFileChange}
+              accept='image/*'
+            />
+          )}
+        </div>
         <div>
           <h2>{name}</h2>
           <h4>@{handle}</h4>
           <h4>
             <i className='fas fa-bolt'></i> {rating}
+          </h4>
+          <h4>
+            <i className='fas fa-users'></i> {followers ? followers.length : 0} Followers
           </h4>
           <h4 className='my-1'>
             {location && (
@@ -135,10 +172,7 @@ const OrganizationProfileTop = ({
             className='btn btn-dark my-1'
             style={{ width: "160px" }}
           >
-            Followers{" "}
-            {followers && (
-              <span className='comment-count'>{followers.length}</span>
-            )}
+            Followers
           </button>
         </div>
       </div>
@@ -187,12 +221,13 @@ OrganizationProfileTop.propTypes = {
   auth: PropTypes.object.isRequired,
   follow: PropTypes.func.isRequired,
   getFollowers: PropTypes.func.isRequired,
+  updateAvatar: PropTypes.func.isRequired,
   profile: PropTypes.object.isRequired,
 };
 const mapStateToProps = (state) => ({
   auth: state.auth,
   profile: state.profile,
 });
-export default connect(mapStateToProps, { follow, getFollowers })(
+export default connect(mapStateToProps, { follow, getFollowers, updateAvatar })(
   OrganizationProfileTop
 );
